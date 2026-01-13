@@ -1,8 +1,8 @@
-import axios from "axios";
-import  { useContext, useState } from "react";
+import React, { useContext, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate, useParams } from "react-router-dom";
 import { Context } from "../../main";
+import { submitApplication } from "../../services/applicationService";
 
 const Application = () => {
   const [name, setName] = useState("");
@@ -18,86 +18,92 @@ const Application = () => {
   const navigateTo = useNavigate();
   const { id } = useParams();
 
-  // Function to handle file input changes with validation
   const handleFileChange = (event) => {
     const file = event.target.files[0];
     setFileError("");
-    
+
     if (!file) {
       setResume(null);
       return;
     }
-    
-    // Check file type
-    const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
+
+    // Check file type - Accept both images AND PDFs
+    const allowedTypes = [
+      "image/png",
+      "image/jpeg",
+      "image/jpg",
+      "image/webp",
+      "application/pdf"
+    ];
+
     if (!allowedTypes.includes(file.type)) {
-      setFileError("Please select a valid image file (PNG, JPEG, or WEBP)");
+      setFileError("Please select a valid file (PNG, JPEG, WEBP, or PDF)");
       setResume(null);
       return;
     }
-    
-    // Check file size (limit to 2MB)
-    if (file.size > 2 * 1024 * 1024) {
-      setFileError("File size should be less than 2MB");
+
+    // Check file size (limit to 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      setFileError("File size should be less than 5MB");
       setResume(null);
       return;
     }
-    
+
     setResume(file);
   };
 
   const handleApplication = async (e) => {
     e.preventDefault();
-    
+
     // Validate form
     if (!name || !email || !phone || !address || !coverLetter) {
       toast.error("Please fill in all fields");
       return;
     }
-    
+
     if (!resume) {
       setFileError("Please upload your resume");
       return;
     }
-    
+
     setLoading(true);
-    const formData = new FormData();
-    formData.append("name", name);
-    formData.append("email", email);
-    formData.append("phone", phone);
-    formData.append("address", address);
-    formData.append("coverLetter", coverLetter);
-    formData.append("resume", resume);
-    formData.append("jobId", id);
 
     try {
-      const { data } = await axios.post(
-        "http://localhost:4000/api/v1/application/post",
-        formData,
-        {
-          withCredentials: true,
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
+      const applicationData = {
+        jobId: id,
+        name,
+        email,
+        phone,
+        address,
+        coverLetter
+      };
+
+      const result = await submitApplication(
+        applicationData,
+        resume,
+        user.uid,
+        user.name,
+        user.email
       );
+
+      toast.success(result.message);
+
+      // Clear form
       setName("");
       setEmail("");
       setCoverLetter("");
       setPhone("");
       setAddress("");
       setResume(null);
-      toast.success(data.message);
+
+      // Reset file input
+      const fileInput = document.querySelector('input[type="file"]');
+      if (fileInput) fileInput.value = '';
+
+      // Navigate to all jobs
       navigateTo("/job/getall");
     } catch (error) {
-      const errorMessage = error.response?.data?.message || 
-        "Something went wrong. Please try again later.";
-      toast.error(errorMessage);
-      
-      // Show specific message for Cloudinary errors
-      if (errorMessage.includes("Cloudinary") || errorMessage.includes("api_key")) {
-        toast.error("File upload service is currently unavailable. Please try again later.");
-      }
+      toast.error(error.message);
     } finally {
       setLoading(false);
     }
@@ -105,6 +111,7 @@ const Application = () => {
 
   if (!isAuthorized || (user && user.role === "Employer")) {
     navigateTo("/");
+    return null;
   }
 
   return (
@@ -127,7 +134,7 @@ const Application = () => {
             required
           />
           <input
-            type="number"
+            type="tel"
             placeholder="Your Phone Number"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -150,29 +157,35 @@ const Application = () => {
             <label
               style={{ textAlign: "start", display: "block", fontSize: "20px" }}
             >
-              Upload Resume 
+              Upload Resume
               <p style={{ color: "red", fontSize: "12px", margin: "5px 0 0 0" }}>
-                (Supported formats: PNG, JPEG, WEBP. Max size: 2MB)
+                (Supported formats: PDF, PNG, JPEG, WEBP. Max size: 5MB)
               </p>
             </label>
             <input
               type="file"
-              accept=".png,.jpg,.jpeg,.webp"
+              accept=".pdf,.png,.jpg,.jpeg,.webp"
               onChange={handleFileChange}
               style={{ width: "100%" }}
+              required
             />
             {fileError && (
               <p style={{ color: "red", fontSize: "14px", marginTop: "5px" }}>
                 {fileError}
               </p>
             )}
+            {resume && (
+              <p style={{ color: "green", fontSize: "14px", marginTop: "5px" }}>
+                ✓ {resume.name} selected ({(resume.size / 1024).toFixed(2)} KB)
+              </p>
+            )}
           </div>
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             disabled={loading}
-            style={{ 
+            style={{
               opacity: loading ? 0.7 : 1,
-              cursor: loading ? "not-allowed" : "pointer" 
+              cursor: loading ? "not-allowed" : "pointer"
             }}
           >
             {loading ? "Submitting..." : "Send Application"}

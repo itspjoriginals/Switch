@@ -1,29 +1,30 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import { Context } from "../../main";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import toast from "react-hot-toast";
 import { GiHamburgerMenu } from "react-icons/gi";
-import { AiOutlineClose } from "react-icons/ai"; // Import the close icon
+import { AiOutlineClose } from "react-icons/ai";
+import { logoutUser } from "../../services/authService";
 
 const Navbar = () => {
   const [show, setShow] = useState(false);
-  const { isAuthorized, setIsAuthorized, user } = useContext(Context);
+  const [loading, setLoading] = useState(false);
+  const { isAuthorized, setIsAuthorized, user, setUser } = useContext(Context);
   const navigateTo = useNavigate();
 
   const handleLogout = async () => {
+    setLoading(true);
+    
     try {
-      const response = await axios.get(
-        "http://localhost:4000/api/v1/user/logout",
-        {
-          withCredentials: true,
-        }
-      );
-      toast.success(response.data.message);
+      const result = await logoutUser();
+      toast.success(result.message);
       setIsAuthorized(false);
+      setUser({});
       navigateTo("/login");
     } catch (error) {
-      toast.error(error.response.data.message), setIsAuthorized(true);
+      toast.error(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -31,7 +32,7 @@ const Navbar = () => {
     <nav className={isAuthorized ? "navbarShow" : "navbarHide"}>
       <div className="container">
         <div className="logo">
-          <img src="/careerconnect-white.png" alt="logo" />
+          <img src="/switch-logo.png" alt="logo" />
         </div>
         <ul className={!show ? "menu" : "show-menu menu"}>
           <li>
@@ -40,7 +41,7 @@ const Navbar = () => {
             </Link>
           </li>
           <li>
-            <Link to={"/job/getall"} onClick={() => setShow(false)}>
+            <Link to={"/job/all-jobs"} onClick={() => setShow(false)}>
               ALL JOBS
             </Link>
           </li>
@@ -66,7 +67,16 @@ const Navbar = () => {
             </>
           ) : null}
 
-          <button onClick={handleLogout}>LOGOUT</button>
+          <button 
+            onClick={handleLogout}
+            disabled={loading}
+            style={{
+              opacity: loading ? 0.7 : 1,
+              cursor: loading ? 'not-allowed' : 'pointer'
+            }}
+          >
+            {loading ? "LOGGING OUT..." : "LOGOUT"}
+          </button>
         </ul>
         <div className="hamburger" onClick={() => setShow(!show)}>
           {show ? <AiOutlineClose /> : <GiHamburgerMenu />}
