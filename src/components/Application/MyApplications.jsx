@@ -6,7 +6,7 @@ import ResumeModal from "./ResumeModal";
 import {
   subscribeToJobSeekerApplications,
   subscribeToEmployerApplications,
-  deleteApplication
+  deleteApplication,
 } from "../../services/applicationService";
 
 const MyApplications = () => {
@@ -23,10 +23,10 @@ const MyApplications = () => {
       return;
     }
 
-    // Subscribe to real-time updates based on user role
-    const unsubscribe = user.role === "Employer"
-      ? subscribeToEmployerApplications(user.uid, setApplications)
-      : subscribeToJobSeekerApplications(user.uid, setApplications);
+    const unsubscribe =
+      user.role === "Employer"
+        ? subscribeToEmployerApplications(user.uid, setApplications)
+        : subscribeToJobSeekerApplications(user.uid, setApplications);
 
     return () => unsubscribe();
   }, [isAuthorized, user]);
@@ -37,16 +37,15 @@ const MyApplications = () => {
   }
 
   const handleDeleteApplication = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this application?")) {
+    if (!window.confirm("Are you sure you want to delete this application?"))
       return;
-    }
 
     setLoading(true);
     try {
       await deleteApplication(id, user.uid);
       toast.success("Application deleted successfully!");
-      setApplications((prevApplications) =>
-        prevApplications.filter((application) => application._id !== id)
+      setApplications((prev) =>
+        prev.filter((application) => application._id !== id)
       );
     } catch (error) {
       toast.error(error.message);
@@ -60,61 +59,44 @@ const MyApplications = () => {
     setModalOpen(true);
   };
 
-  const closeModal = () => {
-    setModalOpen(false);
-  };
+  const closeModal = () => setModalOpen(false);
 
   return (
-    <section className="my_applications page">
-      {user && user.role === "Job Seeker" ? (
-        <div className="container">
-          <center>
-            <h1>My Applications</h1>
-          </center>
-          {applications.length <= 0 ? (
-            <>
-              <center>
-                <h4>No Applications Found</h4>
-              </center>
-            </>
-          ) : (
-            applications.map((element) => {
-              return (
-                <JobSeekerCard
-                  element={element}
+    <section className="bg-gray-50 min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 py-16">
+        <h1 className="text-3xl font-bold text-gray-900 text-center mb-10">
+          {user?.role === "Employer"
+            ? "Applications From Job Seekers"
+            : "My Applications"}
+        </h1>
+
+        {applications.length === 0 ? (
+          <p className="text-center text-gray-500 text-lg">
+            No applications found
+          </p>
+        ) : (
+          <div className="space-y-6">
+            {applications.map((element) =>
+              user.role === "Employer" ? (
+                <EmployerCard
                   key={element._id}
+                  element={element}
+                  openModal={openModal}
+                />
+              ) : (
+                <JobSeekerCard
+                  key={element._id}
+                  element={element}
                   deleteApplication={handleDeleteApplication}
                   openModal={openModal}
                   loading={loading}
                 />
-              );
-            })
-          )}
-        </div>
-      ) : (
-        <div className="container">
-          <center>
-            <h1>Applications From Job Seekers</h1>
-          </center>
-          {applications.length <= 0 ? (
-            <>
-              <center>
-                <h4>No Applications Found</h4>
-              </center>
-            </>
-          ) : (
-            applications.map((element) => {
-              return (
-                <EmployerCard
-                  element={element}
-                  key={element._id}
-                  openModal={openModal}
-                />
-              );
-            })
-          )}
-        </div>
-      )}
+              )
+            )}
+          </div>
+        )}
+      </div>
+
       {modalOpen && (
         <ResumeModal
           imageUrl={resumeData.url}
@@ -128,118 +110,99 @@ const MyApplications = () => {
 
 export default MyApplications;
 
+/* ================= JOB SEEKER CARD ================= */
+
 const JobSeekerCard = ({ element, deleteApplication, openModal, loading }) => {
-  const isPDF = element.resume?.type === 'application/pdf';
+  const isPDF = element.resume?.type === "application/pdf";
 
   return (
-    <>
-      <div className="job_seeker_card">
-        <div className="detail">
+    <div className="bg-white rounded-2xl shadow-sm p-6 hover:shadow-md transition">
+      <div className="grid md:grid-cols-3 gap-6">
+        {/* Details */}
+        <div className="md:col-span-2 space-y-2 text-sm text-gray-700">
           <p>
-            <span>Job Title:</span> {element.jobTitle}
+            <span className="font-medium">Job Title:</span>{" "}
+            {element.jobTitle}
           </p>
           <p>
-            <span>Name:</span> {element.name}
+            <span className="font-medium">Email:</span> {element.email}
           </p>
           <p>
-            <span>Email:</span> {element.email}
+            <span className="font-medium">Phone:</span> {element.phone}
           </p>
           <p>
-            <span>Phone:</span> {element.phone}
+            <span className="font-medium">Address:</span> {element.address}
           </p>
           <p>
-            <span>Address:</span> {element.address}
+            <span className="font-medium">Cover Letter:</span>{" "}
+            {element.coverLetter}
           </p>
+
           <p>
-            <span>Cover Letter:</span> {element.coverLetter}
-          </p>
-          <p>
-            <span>Status:</span>
-            <span style={{
-              color: element.status === 'pending' ? '#ff9800' :
-                element.status === 'accepted' ? '#4caf50' : '#f44336',
-              fontWeight: 'bold',
-              textTransform: 'capitalize',
-              marginLeft: '5px'
-            }}>
+            <span className="font-medium">Status:</span>
+            <span
+              className={`ml-2 font-semibold capitalize ${element.status === "pending"
+                  ? "text-yellow-500"
+                  : element.status === "accepted"
+                    ? "text-green-600"
+                    : "text-red-500"
+                }`}
+            >
               {element.status}
             </span>
           </p>
-          <p>
-            <span>Applied On:</span> {
-              element.appliedAt instanceof Date
-                ? element.appliedAt.toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                })
-                : element.appliedAt?.toDate?.().toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                }) || 'N/A'
-            }
+
+          <p className="text-gray-500 text-xs">
+            Applied on{" "}
+            {element.appliedAt?.toDate?.()?.toLocaleDateString() || "N/A"}
           </p>
         </div>
-        <div className="resume">
-          {isPDF ? (
-            <div
-              onClick={() => openModal(element.resume.url, element.resume.type)}
-              style={{
-                cursor: 'pointer',
-                padding: '20px',
-                border: '2px dashed #ccc',
-                borderRadius: '8px',
-                textAlign: 'center',
-                backgroundColor: '#f5f5f5'
-              }}
-            >
-              <div style={{ fontSize: '48px', marginBottom: '10px' }}>📄</div>
-              <p style={{ margin: 0, fontWeight: 'bold' }}>PDF Resume</p>
-              <p style={{ margin: '5px 0 0 0', fontSize: '12px', color: '#666' }}>
-                Click to view
-              </p>
-            </div>
-          ) : (
-            <img
-              src={element.resume.url}
-              alt="resume"
-              onClick={() => openModal(element.resume.url, element.resume.type)}
-              style={{ cursor: 'pointer' }}
-            />
-          )}
-        </div>
-        <div className="btn_area">
-          <button
-            onClick={() => deleteApplication(element._id)}
-            disabled={loading}
-            style={{
-              opacity: loading ? 0.7 : 1,
-              cursor: loading ? 'not-allowed' : 'pointer'
-            }}
-          >
-            {loading ? "Deleting..." : "Delete Application"}
-          </button>
+
+        {/* Resume */}
+        <div>
+          <ResumePreview
+            isPDF={isPDF}
+            resume={element.resume}
+            openModal={openModal}
+          />
         </div>
       </div>
-    </>
+
+      <div className="mt-6 text-right">
+        <button
+          onClick={() => deleteApplication(element._id)}
+          disabled={loading}
+          className="rounded-lg bg-red-600 px-4 py-2 text-white text-sm font-semibold hover:bg-red-700 transition disabled:opacity-50"
+        >
+          {loading ? "Deleting..." : "Delete Application"}
+        </button>
+      </div>
+    </div>
   );
 };
 
+/* ================= EMPLOYER CARD ================= */
+
 const EmployerCard = ({ element, openModal }) => {
   const [status, setStatus] = React.useState(element.status);
-  const [note, setNote] = React.useState('');
+  const [note, setNote] = React.useState("");
   const [showNoteForm, setShowNoteForm] = React.useState(false);
   const [updating, setUpdating] = React.useState(false);
-  const isPDF = element.resume?.type === 'application/pdf';
+  const isPDF = element.resume?.type === "application/pdf";
 
   const handleStatusChange = async (newStatus) => {
     setUpdating(true);
     try {
-      const { updateApplicationStatus } = await import('../../services/applicationService');
-      const { auth } = await import('../../firebase');
+      const { updateApplicationStatus } = await import(
+        "../../services/applicationService"
+      );
+      const { auth } = await import("../../firebase");
 
-      await updateApplicationStatus(element._id, newStatus, auth.currentUser.uid);
+      await updateApplicationStatus(
+        element._id,
+        newStatus,
+        auth.currentUser.uid
+      );
       setStatus(newStatus);
       toast.success(`Status updated to ${newStatus}`);
     } catch (error) {
@@ -251,18 +214,20 @@ const EmployerCard = ({ element, openModal }) => {
 
   const handleSendNote = async () => {
     if (!note.trim()) {
-      toast.error('Please enter a note');
+      toast.error("Please enter a note");
       return;
     }
 
     setUpdating(true);
     try {
-      const { addApplicationNote } = await import('../../services/applicationService');
-      const { auth } = await import('../../firebase');
+      const { addApplicationNote } = await import(
+        "../../services/applicationService"
+      );
+      const { auth } = await import("../../firebase");
 
       await addApplicationNote(element._id, note, auth.currentUser.uid);
-      toast.success('Note sent to candidate');
-      setNote('');
+      toast.success("Note sent to candidate");
+      setNote("");
       setShowNoteForm(false);
     } catch (error) {
       toast.error(error.message);
@@ -272,48 +237,36 @@ const EmployerCard = ({ element, openModal }) => {
   };
 
   return (
-    <>
-      <div className="job_seeker_card">
-        <div className="detail">
+    <div className="bg-white rounded-2xl shadow-sm p-6 hover:shadow-md transition">
+      <div className="grid md:grid-cols-3 gap-6">
+        {/* Details */}
+        <div className="md:col-span-2 space-y-2 text-sm text-gray-700">
           <p>
-            <span>Job Title:</span> {element.jobTitle}
+            <span className="font-medium">Job Title:</span>{" "}
+            {element.jobTitle}
           </p>
           <p>
-            <span>Applicant Name:</span> {element.name}
+            <span className="font-medium">Applicant:</span> {element.name}
           </p>
           <p>
-            <span>Email:</span> {element.email}
+            <span className="font-medium">Email:</span> {element.email}
           </p>
           <p>
-            <span>Phone:</span> {element.phone}
+            <span className="font-medium">Phone:</span> {element.phone}
           </p>
           <p>
-            <span>Address:</span> {element.address}
-          </p>
-          <p>
-            <span>Cover Letter:</span> {element.coverLetter}
+            <span className="font-medium">Cover Letter:</span>{" "}
+            {element.coverLetter}
           </p>
 
-          {/* Status Dropdown for Recruiter */}
-          <div style={{ marginTop: '15px' }}>
-            <span style={{ fontWeight: 'bold', marginRight: '10px' }}>Status:</span>
+          {/* Status */}
+          <div className="flex items-center gap-3 pt-2">
+            <span className="font-medium">Status:</span>
             <select
               value={status}
               onChange={(e) => handleStatusChange(e.target.value)}
               disabled={updating}
-              style={{
-                padding: '8px 12px',
-                borderRadius: '4px',
-                border: '1px solid #ddd',
-                fontSize: '14px',
-                backgroundColor:
-                  status === 'pending' ? '#fff3e0' :
-                    status === 'viewed' ? '#e3f2fd' :
-                      status === 'shortlisted' ? '#e8f5e9' :
-                        status === 'rejected' ? '#ffebee' :
-                          status === 'hired' ? '#c8e6c9' : '#fff',
-                cursor: updating ? 'not-allowed' : 'pointer'
-              }}
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
             >
               <option value="pending">Pending</option>
               <option value="viewed">Viewed</option>
@@ -323,69 +276,38 @@ const EmployerCard = ({ element, openModal }) => {
             </select>
           </div>
 
-          {/* Send Note Button */}
-          <div style={{ marginTop: '15px' }}>
+          {/* Notes */}
+          <div className="pt-3">
             {!showNoteForm ? (
               <button
                 onClick={() => setShowNoteForm(true)}
-                style={{
-                  padding: '8px 16px',
-                  backgroundColor: '#2196f3',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: '14px'
-                }}
+                className="text-sm text-blue-600 hover:underline"
               >
-                Send Note to Candidate
+                Send note to candidate
               </button>
             ) : (
-              <div style={{ marginTop: '10px' }}>
+              <div className="space-y-2">
                 <textarea
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder="Enter note/message for candidate (e.g., assignment link, interview details)..."
                   rows={3}
-                  style={{
-                    width: '100%',
-                    padding: '8px',
-                    borderRadius: '4px',
-                    border: '1px solid #ddd',
-                    fontSize: '14px',
-                    marginBottom: '8px'
-                  }}
+                  placeholder="Write a message or next steps..."
+                  className="w-full rounded-lg border border-gray-300 p-2 text-sm"
                 />
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div className="flex gap-2">
                   <button
                     onClick={handleSendNote}
                     disabled={updating}
-                    style={{
-                      padding: '8px 16px',
-                      backgroundColor: '#4caf50',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '4px',
-                      cursor: updating ? 'not-allowed' : 'pointer',
-                      fontSize: '14px'
-                    }}
+                    className="rounded-lg bg-green-600 px-4 py-2 text-white text-sm hover:bg-green-700"
                   >
-                    {updating ? 'Sending...' : 'Send'}
+                    {updating ? "Sending..." : "Send"}
                   </button>
                   <button
                     onClick={() => {
                       setShowNoteForm(false);
-                      setNote('');
+                      setNote("");
                     }}
-                    style={{
-                      padding: '8px 16px',
-                      backgroundColor: '#9e9e9e',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '4px',
-                      cursor: 'pointer',
-                      fontSize: '14px'
-                    }}
+                    className="rounded-lg bg-gray-300 px-4 py-2 text-sm"
                   >
                     Cancel
                   </button>
@@ -394,51 +316,43 @@ const EmployerCard = ({ element, openModal }) => {
             )}
           </div>
 
-          <p style={{ marginTop: '10px' }}>
-            <span>Applied On:</span> {
-              element.appliedAt instanceof Date
-                ? element.appliedAt.toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                })
-                : element.appliedAt?.toDate?.().toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                }) || 'N/A'
-            }
+          <p className="text-gray-500 text-xs pt-2">
+            Applied on{" "}
+            {element.appliedAt?.toDate?.()?.toLocaleDateString() || "N/A"}
           </p>
         </div>
-        <div className="resume">
-          {isPDF ? (
-            <div
-              onClick={() => openModal(element.resume.url, element.resume.type)}
-              style={{
-                cursor: 'pointer',
-                padding: '20px',
-                border: '2px dashed #ccc',
-                borderRadius: '8px',
-                textAlign: 'center',
-                backgroundColor: '#f5f5f5'
-              }}
-            >
-              <div style={{ fontSize: '48px', marginBottom: '10px' }}>📄</div>
-              <p style={{ margin: 0, fontWeight: 'bold' }}>PDF Resume</p>
-              <p style={{ margin: '5px 0 0 0', fontSize: '12px', color: '#666' }}>
-                Click to view
-              </p>
-            </div>
-          ) : (
-            <img
-              src={element.resume.url}
-              alt="resume"
-              onClick={() => openModal(element.resume.url, element.resume.type)}
-              style={{ cursor: 'pointer' }}
-            />
-          )}
+
+        {/* Resume */}
+        <div>
+          <ResumePreview
+            isPDF={isPDF}
+            resume={element.resume}
+            openModal={openModal}
+          />
         </div>
       </div>
-    </>
+    </div>
+  );
+};
+
+/* ================= RESUME PREVIEW ================= */
+
+const ResumePreview = ({ isPDF, resume, openModal }) => {
+  return isPDF ? (
+    <div
+      onClick={() => openModal(resume.url, resume.type)}
+      className="cursor-pointer border-2 border-dashed rounded-xl p-6 text-center bg-gray-50 hover:bg-gray-100 transition"
+    >
+      <div className="text-4xl mb-2">📄</div>
+      <p className="font-semibold text-sm">PDF Resume</p>
+      <p className="text-xs text-gray-500">Click to view</p>
+    </div>
+  ) : (
+    <img
+      src={resume.url}
+      alt="resume"
+      onClick={() => openModal(resume.url, resume.type)}
+      className="cursor-pointer rounded-xl border hover:shadow-md transition"
+    />
   );
 };

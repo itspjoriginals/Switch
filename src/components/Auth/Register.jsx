@@ -1,8 +1,7 @@
 import { useContext, useState } from "react";
-import { FaRegUser } from "react-icons/fa";
+import { FaRegUser, FaPencilAlt } from "react-icons/fa";
 import { MdOutlineMailOutline } from "react-icons/md";
 import { RiLock2Fill } from "react-icons/ri";
-import { FaPencilAlt } from "react-icons/fa";
 import { FaPhoneFlip } from "react-icons/fa6";
 import { Link, Navigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -21,22 +20,19 @@ const Register = () => {
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    
+
     if (!name || !email || !phone || !password || !role) {
       toast.error("Please fill in all fields");
       return;
     }
-    
+
     setLoading(true);
-    
+
     try {
       const result = await registerUser({ name, phone, email, role, password });
-      
       toast.success(result.message);
       setUser(result.user);
       setIsAuthorized(true);
-      
-      // Clear form
       setName("");
       setEmail("");
       setPassword("");
@@ -49,105 +45,177 @@ const Register = () => {
     }
   };
 
-  if (isAuthorized) {
-    return <Navigate to={'/'} />
-  }
+  if (isAuthorized) return <Navigate to="/" />;
 
   return (
-    <>
-      <section className="authPage">
-        <div className="container">
-          <div className="header">
-            <img src="/careerconnect-black.png" alt="logo" />
-            <h3>Create a new account</h3>
+    <section className="min-h-screen grid lg:grid-cols-2 bg-gray-50">
+      {/* LEFT — FORM */}
+      <div className="flex items-center justify-center px-6">
+        <div className="w-full max-w-md bg-white rounded-2xl shadow-sm p-8">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <img
+              src="/switch-logo.png"
+              alt="logo"
+              className="mx-auto h-10 mb-4"
+            />
+            <h3 className="text-2xl font-bold text-gray-900">
+              Create your account
+            </h3>
+            <p className="text-sm text-gray-500 mt-1">
+              Join as a job seeker or employer
+            </p>
           </div>
-          <form onSubmit={handleRegister}>
-            <div className="inputTag">
-              <label>Register As</label>
-              <div>
-                <select 
-                  value={role} 
+
+          {/* Form */}
+          <form onSubmit={handleRegister} className="space-y-5">
+            {/* Role */}
+            <div>
+              <label className="label">Register As</label>
+              <div className="relative">
+                <select
+                  value={role}
                   onChange={(e) => setRole(e.target.value)}
+                  className="input pr-10"
                   required
                 >
                   <option value="">Select Role</option>
                   <option value="Employer">Employer</option>
                   <option value="Job Seeker">Job Seeker</option>
                 </select>
-                <FaRegUser />
+                <FaRegUser className="icon" />
               </div>
             </div>
-            <div className="inputTag">
-              <label>Name</label>
-              <div>
+
+            {/* Name */}
+            <div>
+              <label className="label">Full Name</label>
+              <div className="relative">
                 <input
                   type="text"
-                  placeholder="Enter your name"
+                  placeholder="Your full name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  className="input pr-10"
                   required
                 />
-                <FaPencilAlt />
+                <FaPencilAlt className="icon" />
               </div>
             </div>
-            <div className="inputTag">
-              <label>Email Address</label>
-              <div>
+
+            {/* Email */}
+            <div>
+              <label className="label">Email Address</label>
+              <div className="relative">
                 <input
                   type="email"
-                  placeholder="Enter your email"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  className="input pr-10"
                   required
                 />
-                <MdOutlineMailOutline />
+                <MdOutlineMailOutline className="icon" />
               </div>
             </div>
-            <div className="inputTag">
-              <label>Phone Number</label>
-              <div>
+
+            {/* Phone */}
+            <div>
+              <label className="label">Phone Number</label>
+              <div className="relative">
                 <input
                   type="tel"
-                  placeholder="Enter your phone"
+                  placeholder="Phone number"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
+                  className="input pr-10"
                   required
                 />
-                <FaPhoneFlip />
+                <FaPhoneFlip className="icon" />
               </div>
             </div>
-            <div className="inputTag">
-              <label>Password</label>
-              <div>
+
+            {/* Password */}
+            <div>
+              <label className="label">Password</label>
+              <div className="relative">
                 <input
                   type="password"
-                  placeholder="Enter your password"
+                  placeholder="Minimum 6 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  className="input pr-10"
                   required
                   minLength={6}
                 />
-                <RiLock2Fill />
+                <RiLock2Fill className="icon" />
               </div>
             </div>
-            <button 
-              type="submit" 
+
+            {/* Submit */}
+            <button
+              type="submit"
               disabled={loading}
-              style={{
-                opacity: loading ? 0.7 : 1,
-                cursor: loading ? 'not-allowed' : 'pointer'
-              }}
+              className="w-full rounded-xl bg-blue-600 py-3 text-white font-semibold hover:bg-blue-700 transition disabled:opacity-50"
             >
-              {loading ? "Registering..." : "Register"}
+              {loading ? "Registering..." : "Create Account"}
             </button>
-            <Link to={"/login"}>Login Now</Link>
+
+            <p className="text-center text-sm text-gray-600">
+              Already have an account?{" "}
+              <Link
+                to="/login"
+                className="text-blue-600 font-medium hover:underline"
+              >
+                Login Now
+              </Link>
+            </p>
           </form>
         </div>
-        <div className="banner">
-          <img src="/register.png" alt="login" />
-        </div>
-      </section>
-    </>
+      </div>
+
+      {/* RIGHT — ILLUSTRATION (MATCHES LOGIN) */}
+      <div className="hidden lg:flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800">
+        <img
+          src="/register.png"
+          alt="register"
+          className="max-w-md"
+        />
+      </div>
+
+      {/* Shared styles (same as Login) */}
+      <style>{`
+        .input {
+          width: 100%;
+          height: 44px;
+          border: 1px solid #d1d5db;
+          border-radius: 0.75rem;
+          padding: 0 0.75rem;
+          font-size: 0.95rem;
+          background-color: #fff;
+        }
+        .input:focus {
+          outline: none;
+          border-color: #2563eb;
+          box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+        }
+        .label {
+          display: block;
+          font-size: 0.875rem;
+          font-weight: 500;
+          color: #374151;
+          margin-bottom: 0.25rem;
+        }
+        .icon {
+          position: absolute;
+          right: 0.75rem;
+          top: 50%;
+          transform: translateY(-50%);
+          color: #9ca3af;
+          pointer-events: none;
+        }
+      `}</style>
+    </section>
   );
 };
 

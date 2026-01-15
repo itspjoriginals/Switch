@@ -59,9 +59,8 @@ const PostJob = () => {
           ? { fixedSalary: Number(fixedSalary) }
           : {
             salaryFrom: Number(salaryFrom),
-            salaryTo: Number(salaryTo)
-          }
-        )
+            salaryTo: Number(salaryTo),
+          }),
       };
 
       const result = await postJob(
@@ -73,7 +72,6 @@ const PostJob = () => {
 
       toast.success(result.message);
 
-      // Clear form
       setTitle("");
       setDescription("");
       setCategory("");
@@ -85,7 +83,6 @@ const PostJob = () => {
       setFixedSalary("");
       setSalaryType("default");
 
-      // Navigate to my jobs
       navigateTo("/job/me");
     } catch (error) {
       toast.error(error.message);
@@ -100,36 +97,47 @@ const PostJob = () => {
   }
 
   return (
-    <>
-      <div className="job_post page">
-        <div className="container">
-          <h3>POST NEW JOB</h3>
-          <form onSubmit={handleJobPost}>
-            <div className="wrapper">
+    <section className="bg-gray-50 min-h-screen">
+      <div className="max-w-4xl mx-auto px-4 py-16">
+        <div className="bg-white rounded-2xl shadow-sm p-8">
+          <h3 className="text-3xl font-bold text-gray-900 mb-8">
+            Post a New Job
+          </h3>
+
+          <form onSubmit={handleJobPost} className="space-y-6">
+            {/* Title & Category */}
+            <div className="grid md:grid-cols-2 gap-4">
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Job Title"
+                className="input"
                 required
               />
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
+                className="input"
                 required
               >
                 <option value="">Select Category</option>
                 {JOB_CATEGORIES.map((cat, index) => (
-                  <option key={index} value={cat}>{cat}</option>
+                  <option key={index} value={cat}>
+                    {cat}
+                  </option>
                 ))}
               </select>
             </div>
-            <div className="wrapper">
+
+            {/* Country & City */}
+            <div className="grid md:grid-cols-2 gap-4">
               <input
                 type="text"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
                 placeholder="Country"
+                className="input"
                 required
               />
               <input
@@ -137,76 +145,101 @@ const PostJob = () => {
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="City"
+                className="input"
                 required
               />
             </div>
+
             <input
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="Location"
+              placeholder="Complete Location"
+              className="input"
               required
             />
-            <div className="salary_wrapper">
+
+            {/* Salary */}
+            <div className="space-y-3">
               <select
                 value={salaryType}
                 onChange={(e) => setSalaryType(e.target.value)}
-                required
+                className="input"
               >
                 <option value="default">Select Salary Type</option>
                 <option value="Fixed Salary">Fixed Salary</option>
                 <option value="Ranged Salary">Ranged Salary</option>
               </select>
-              <div>
-                {salaryType === "default" ? (
-                  <p>Please provide Salary Type *</p>
-                ) : salaryType === "Fixed Salary" ? (
+
+              {salaryType === "Fixed Salary" && (
+                <input
+                  type="number"
+                  placeholder="Fixed Salary"
+                  value={fixedSalary}
+                  onChange={(e) => setFixedSalary(e.target.value)}
+                  className="input"
+                />
+              )}
+
+              {salaryType === "Ranged Salary" && (
+                <div className="grid grid-cols-2 gap-4">
                   <input
                     type="number"
-                    placeholder="Enter Fixed Salary"
-                    value={fixedSalary}
-                    onChange={(e) => setFixedSalary(e.target.value)}
-                    required
+                    placeholder="Salary From"
+                    value={salaryFrom}
+                    onChange={(e) => setSalaryFrom(e.target.value)}
+                    className="input"
                   />
-                ) : (
-                  <div className="ranged_salary">
-                    <input
-                      type="number"
-                      placeholder="Salary From"
-                      value={salaryFrom}
-                      onChange={(e) => setSalaryFrom(e.target.value)}
-                      required
-                    />
-                    <input
-                      type="number"
-                      placeholder="Salary To"
-                      value={salaryTo}
-                      onChange={(e) => setSalaryTo(e.target.value)}
-                      required
-                    />
-                  </div>
-                )}
-              </div>
+                  <input
+                    type="number"
+                    placeholder="Salary To"
+                    value={salaryTo}
+                    onChange={(e) => setSalaryTo(e.target.value)}
+                    className="input"
+                  />
+                </div>
+              )}
             </div>
-            <RichTextEditor
-              value={description}
-              onChange={setDescription}
-              placeholder="Job Description - Use formatting tools above to create a professional job description"
-            />
+
+            {/* Description */}
+            <div>
+              <label className="block mb-2 font-medium text-gray-700">
+                Job Description
+              </label>
+              <RichTextEditor
+                value={description}
+                onChange={setDescription}
+                placeholder="Describe responsibilities, requirements, benefits, etc."
+              />
+            </div>
+
             <button
               type="submit"
               disabled={loading}
-              style={{
-                opacity: loading ? 0.7 : 1,
-                cursor: loading ? 'not-allowed' : 'pointer'
-              }}
+              className="w-full rounded-xl bg-blue-600 py-3 text-white font-semibold hover:bg-blue-700 transition disabled:opacity-50"
             >
               {loading ? "Posting Job..." : "Create Job"}
             </button>
           </form>
         </div>
       </div>
-    </>
+
+      {/* shared input style */}
+      <style>{`
+        .input {
+          width: 100%;
+          border: 1px solid #d1d5db;
+          border-radius: 0.75rem;
+          padding: 0.65rem 0.75rem;
+          font-size: 0.95rem;
+        }
+        .input:focus {
+          outline: none;
+          border-color: #2563eb;
+          box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+        }
+      `}</style>
+    </section>
   );
 };
 

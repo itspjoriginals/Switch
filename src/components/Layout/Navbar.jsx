@@ -14,7 +14,6 @@ const Navbar = () => {
 
   const handleLogout = async () => {
     setLoading(true);
-
     try {
       const result = await logoutUser();
       toast.success(result.message);
@@ -28,92 +27,91 @@ const Navbar = () => {
     }
   };
 
-  if (!isAuthorized) {
-    return null;
-  }
+  if (!isAuthorized) return null;
 
   const isEmployer = user && user.role === "Employer";
   const isJobSeeker = user && user.role === "Job Seeker";
 
   return (
-    <nav className="bg-gradient-to-r from-blue-600 to-blue-800 shadow-lg">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between py-4">
+    <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-gray-200">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center">
-            <img src="/switch-logo.png" alt="logo" className="h-10 w-auto" />
+          <Link to="/" className="flex items-center gap-2">
+            <img
+              src="/switch-logo.png"
+              alt="logo"
+              className="h-9 w-auto object-contain"
+            />
           </Link>
 
           {/* Desktop Menu */}
-          <ul className="hidden md:flex items-center space-x-8">
+          <ul className="hidden md:flex items-center gap-8">
             <li>
               <Link
                 to="/"
-                className="text-white hover:text-blue-200 transition-colors duration-200 font-medium"
+                className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
               >
-                HOME
+                Home
               </Link>
             </li>
 
-            {/* Job Seeker Only Links */}
             {isJobSeeker && (
               <>
                 <li>
                   <Link
                     to="/job/all-jobs"
-                    className="text-white hover:text-blue-200 transition-colors duration-200 font-medium"
+                    className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
                   >
-                    ALL JOBS
+                    All Jobs
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/applications/me"
-                    className="text-white hover:text-blue-200 transition-colors duration-200 font-medium"
+                    className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
                   >
-                    MY APPLICATIONS
+                    My Applications
                   </Link>
                 </li>
               </>
             )}
 
-            {/* Employer Only Links */}
             {isEmployer && (
               <>
                 <li>
                   <Link
                     to="/applications/me"
-                    className="text-white hover:text-blue-200 transition-colors duration-200 font-medium"
+                    className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
                   >
-                    APPLICATIONS
+                    Applications
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/job/post"
-                    className="text-white hover:text-blue-200 transition-colors duration-200 font-medium"
+                    className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
                   >
-                    POST JOB
+                    Post Job
                   </Link>
                 </li>
                 <li>
                   <Link
                     to="/job/me"
-                    className="text-white hover:text-blue-200 transition-colors duration-200 font-medium"
+                    className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
                   >
-                    MY JOBS
+                    My Jobs
                   </Link>
                 </li>
               </>
             )}
 
-            {/* Common Links */}
             <li>
               <Link
                 to="/profile"
-                className="text-white hover:text-blue-200 transition-colors duration-200 font-medium"
+                className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
               >
-                PROFILE
+                Profile
               </Link>
             </li>
 
@@ -121,17 +119,17 @@ const Navbar = () => {
               <button
                 onClick={handleLogout}
                 disabled={loading}
-                className="px-6 py-2 bg-white text-blue-600 rounded-lg font-semibold hover:bg-blue-50 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
+                className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition disabled:opacity-50"
               >
-                {loading ? "LOGGING OUT..." : "LOGOUT"}
+                {loading ? "Logging out..." : "Logout"}
               </button>
             </li>
           </ul>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile Toggle */}
           <button
-            className="md:hidden text-white text-2xl focus:outline-none"
             onClick={() => setShow(!show)}
+            className="md:hidden text-2xl text-gray-700 focus:outline-none"
           >
             {show ? <AiOutlineClose /> : <GiHamburgerMenu />}
           </button>
@@ -139,96 +137,93 @@ const Navbar = () => {
 
         {/* Mobile Menu */}
         {show && (
-          <div className="md:hidden pb-4">
-            <ul className="flex flex-col space-y-3">
+          <div className="md:hidden pb-6">
+            <ul className="flex flex-col gap-2 pt-4">
               <li>
                 <Link
                   to="/"
                   onClick={() => setShow(false)}
-                  className="block text-white hover:text-blue-200 transition-colors duration-200 font-medium py-2"
+                  className="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
                 >
-                  HOME
+                  Home
                 </Link>
               </li>
 
-              {/* Job Seeker Only Links */}
               {isJobSeeker && (
                 <>
                   <li>
                     <Link
                       to="/job/all-jobs"
                       onClick={() => setShow(false)}
-                      className="block text-white hover:text-blue-200 transition-colors duration-200 font-medium py-2"
+                      className="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
                     >
-                      ALL JOBS
+                      All Jobs
                     </Link>
                   </li>
                   <li>
                     <Link
                       to="/applications/me"
                       onClick={() => setShow(false)}
-                      className="block text-white hover:text-blue-200 transition-colors duration-200 font-medium py-2"
+                      className="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
                     >
-                      MY APPLICATIONS
+                      My Applications
                     </Link>
                   </li>
                 </>
               )}
 
-              {/* Employer Only Links */}
               {isEmployer && (
                 <>
                   <li>
                     <Link
                       to="/applications/me"
                       onClick={() => setShow(false)}
-                      className="block text-white hover:text-blue-200 transition-colors duration-200 font-medium py-2"
+                      className="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
                     >
-                      APPLICATIONS
+                      Applications
                     </Link>
                   </li>
                   <li>
                     <Link
                       to="/job/post"
                       onClick={() => setShow(false)}
-                      className="block text-white hover:text-blue-200 transition-colors duration-200 font-medium py-2"
+                      className="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
                     >
-                      POST JOB
+                      Post Job
                     </Link>
                   </li>
                   <li>
                     <Link
                       to="/job/me"
                       onClick={() => setShow(false)}
-                      className="block text-white hover:text-blue-200 transition-colors duration-200 font-medium py-2"
+                      className="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
                     >
-                      MY JOBS
+                      My Jobs
                     </Link>
                   </li>
                 </>
               )}
 
-              {/* Common Links */}
               <li>
                 <Link
                   to="/profile"
                   onClick={() => setShow(false)}
-                  className="block text-white hover:text-blue-200 transition-colors duration-200 font-medium py-2"
+                  className="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
                 >
-                  PROFILE
+                  Profile
                 </Link>
               </li>
 
-              <li>
+              <li className="pt-2">
                 <button
                   onClick={() => {
                     handleLogout();
                     setShow(false);
                   }}
                   disabled={loading}
-                  className="w-full text-left px-6 py-2 bg-white text-blue-600 rounded-lg font-semibold hover:bg-blue-50 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition disabled:opacity-50"
                 >
-                  {loading ? "LOGGING OUT..." : "LOGOUT"}
+                  {loading ? "Logging out..." : "Logout"}
                 </button>
               </li>
             </ul>
