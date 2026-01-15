@@ -270,16 +270,16 @@ export const addApplicationNote = async (applicationId, note, userId) => {
 
     const { updateDoc, arrayUnion } = await import('firebase/firestore');
 
+    // FIXED: Create plain object without serverTimestamp inside arrayUnion
     const noteData = {
       text: note,
       sentBy: userId,
-      sentAt: new Date(),
-      timestamp: serverTimestamp()
+      sentAt: new Date().toISOString() // Use ISO string instead of Timestamp
     };
 
     await updateDoc(applicationRef, {
       notes: arrayUnion(noteData),
-      updatedAt: serverTimestamp()
+      updatedAt: serverTimestamp() // serverTimestamp only at root level
     });
 
     return {

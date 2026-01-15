@@ -37,101 +37,107 @@ const RichTextEditor = ({ value, onChange, placeholder = "Enter description..." 
         execCommand('formatBlock', tag);
     };
 
-    const buttonStyle = (isActive) => ({
-        padding: '6px 12px',
-        margin: '2px',
-        border: '1px solid #ddd',
-        borderRadius: '4px',
-        backgroundColor: isActive ? '#2557a7' : 'white',
-        color: isActive ? 'white' : '#333',
-        cursor: 'pointer',
-        fontSize: '14px',
-        fontWeight: isActive ? 'bold' : 'normal',
-    });
-
     return (
-        <div style={{ border: '1px solid #ddd', borderRadius: '4px', overflow: 'hidden' }}>
+        <div className="border border-gray-300 rounded-lg overflow-hidden bg-white">
             {/* Toolbar */}
-            <div style={{
-                padding: '8px',
-                backgroundColor: '#f5f5f5',
-                borderBottom: '1px solid #ddd',
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '4px'
-            }}>
-                {/* Text Formatting */}
+            <div className="flex flex-wrap items-center gap-1 p-2 bg-gray-50 border-b border-gray-200">
+                {/* Headings */}
                 <button
                     onMouseDown={(e) => { e.preventDefault(); formatBlock('h1'); }}
-                    style={buttonStyle(false)}
+                    className="px-3 py-1.5 text-sm font-medium border border-gray-300 rounded hover:bg-gray-100 transition-colors"
                     title="Heading 1"
+                    type="button"
                 >
                     H1
                 </button>
                 <button
                     onMouseDown={(e) => { e.preventDefault(); formatBlock('h2'); }}
-                    style={buttonStyle(false)}
+                    className="px-3 py-1.5 text-sm font-medium border border-gray-300 rounded hover:bg-gray-100 transition-colors"
                     title="Heading 2"
+                    type="button"
                 >
                     H2
                 </button>
                 <button
                     onMouseDown={(e) => { e.preventDefault(); formatBlock('h3'); }}
-                    style={buttonStyle(false)}
+                    className="px-3 py-1.5 text-sm font-medium border border-gray-300 rounded hover:bg-gray-100 transition-colors"
                     title="Heading 3"
+                    type="button"
                 >
                     H3
                 </button>
 
-                <div style={{ width: '1px', height: '30px', backgroundColor: '#ddd', margin: '0 4px' }} />
+                <div className="w-px h-6 bg-gray-300 mx-1" />
 
+                {/* Text Formatting */}
                 <button
                     onMouseDown={(e) => { e.preventDefault(); execCommand('bold'); }}
-                    style={buttonStyle(activeFormats.bold)}
+                    className={`px-3 py-1.5 text-sm font-bold border rounded transition-colors ${activeFormats.bold
+                            ? 'bg-blue-600 text-white border-blue-600'
+                            : 'border-gray-300 hover:bg-gray-100'
+                        }`}
                     title="Bold"
+                    type="button"
                 >
-                    <strong>B</strong>
+                    B
                 </button>
                 <button
                     onMouseDown={(e) => { e.preventDefault(); execCommand('italic'); }}
-                    style={buttonStyle(activeFormats.italic)}
+                    className={`px-3 py-1.5 text-sm italic border rounded transition-colors ${activeFormats.italic
+                            ? 'bg-blue-600 text-white border-blue-600'
+                            : 'border-gray-300 hover:bg-gray-100'
+                        }`}
                     title="Italic"
+                    type="button"
                 >
-                    <em>I</em>
+                    I
                 </button>
                 <button
                     onMouseDown={(e) => { e.preventDefault(); execCommand('underline'); }}
-                    style={buttonStyle(activeFormats.underline)}
+                    className={`px-3 py-1.5 text-sm underline border rounded transition-colors ${activeFormats.underline
+                            ? 'bg-blue-600 text-white border-blue-600'
+                            : 'border-gray-300 hover:bg-gray-100'
+                        }`}
                     title="Underline"
+                    type="button"
                 >
-                    <u>U</u>
+                    U
                 </button>
 
-                <div style={{ width: '1px', height: '30px', backgroundColor: '#ddd', margin: '0 4px' }} />
+                <div className="w-px h-6 bg-gray-300 mx-1" />
 
                 {/* Lists */}
                 <button
                     onMouseDown={(e) => { e.preventDefault(); execCommand('insertUnorderedList'); }}
-                    style={buttonStyle(activeFormats.insertUnorderedList)}
+                    className={`px-3 py-1.5 text-sm border rounded transition-colors ${activeFormats.insertUnorderedList
+                            ? 'bg-blue-600 text-white border-blue-600'
+                            : 'border-gray-300 hover:bg-gray-100'
+                        }`}
                     title="Bullet List"
+                    type="button"
                 >
                     • List
                 </button>
                 <button
                     onMouseDown={(e) => { e.preventDefault(); execCommand('insertOrderedList'); }}
-                    style={buttonStyle(activeFormats.insertOrderedList)}
+                    className={`px-3 py-1.5 text-sm border rounded transition-colors ${activeFormats.insertOrderedList
+                            ? 'bg-blue-600 text-white border-blue-600'
+                            : 'border-gray-300 hover:bg-gray-100'
+                        }`}
                     title="Numbered List"
+                    type="button"
                 >
                     1. List
                 </button>
 
-                <div style={{ width: '1px', height: '30px', backgroundColor: '#ddd', margin: '0 4px' }} />
+                <div className="w-px h-6 bg-gray-300 mx-1" />
 
                 {/* Link */}
                 <button
                     onMouseDown={(e) => { e.preventDefault(); insertLink(); }}
-                    style={buttonStyle(false)}
+                    className="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-100 transition-colors"
                     title="Insert Link"
+                    type="button"
                 >
                     🔗 Link
                 </button>
@@ -139,8 +145,9 @@ const RichTextEditor = ({ value, onChange, placeholder = "Enter description..." 
                 {/* Clear Formatting */}
                 <button
                     onMouseDown={(e) => { e.preventDefault(); execCommand('removeFormat'); }}
-                    style={buttonStyle(false)}
+                    className="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-100 transition-colors"
                     title="Clear Formatting"
+                    type="button"
                 >
                     ✕ Clear
                 </button>
@@ -154,44 +161,41 @@ const RichTextEditor = ({ value, onChange, placeholder = "Enter description..." 
                 onMouseUp={updateActiveFormats}
                 onKeyUp={updateActiveFormats}
                 dangerouslySetInnerHTML={{ __html: value }}
-                style={{
-                    minHeight: '200px',
-                    padding: '12px',
-                    outline: 'none',
-                    fontSize: '14px',
-                    lineHeight: '1.6',
-                    fontFamily: 'Arial, sans-serif'
-                }}
+                dir="ltr"
+                className="min-h-[200px] p-3 outline-none text-sm leading-relaxed prose max-w-none focus:ring-2 focus:ring-blue-500 focus:ring-inset"
                 data-placeholder={placeholder}
             />
 
             <style>{`
         [contenteditable]:empty:before {
           content: attr(data-placeholder);
-          color: #999;
+          color: #9ca3af;
           font-style: italic;
         }
         [contenteditable] h1 {
-          font-size: 24px;
-          margin: 16px 0 8px 0;
+          font-size: 1.5rem;
+          font-weight: bold;
+          margin: 1rem 0 0.5rem 0;
         }
         [contenteditable] h2 {
-          font-size: 20px;
-          margin: 14px 0 7px 0;
+          font-size: 1.25rem;
+          font-weight: bold;
+          margin: 0.875rem 0 0.4375rem 0;
         }
         [contenteditable] h3 {
-          font-size: 16px;
-          margin: 12px 0 6px 0;
+          font-size: 1rem;
+          font-weight: bold;
+          margin: 0.75rem 0 0.375rem 0;
         }
         [contenteditable] ul, [contenteditable] ol {
-          margin: 8px 0;
-          padding-left: 24px;
+          margin: 0.5rem 0;
+          padding-left: 1.5rem;
         }
         [contenteditable] li {
-          margin: 4px 0;
+          margin: 0.25rem 0;
         }
         [contenteditable] a {
-          color: #2557a7;
+          color: #2563eb;
           text-decoration: underline;
         }
       `}</style>
