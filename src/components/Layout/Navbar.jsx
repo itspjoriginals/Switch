@@ -41,7 +41,7 @@ const Navbar = () => {
             <img
               src="/switch-logo.png"
               alt="logo"
-              className="h-9 w-auto object-contain"
+              className="h-20 w-auto object-contain"
             />
           </Link>
 

@@ -160,35 +160,48 @@ export const getMyJobs = async (userId) => {
 // Get single job by ID
 export const getJobById = async (jobId) => {
   try {
-    // Check if it's an Adzuna job
+    // 1. Try fetching from Firestore first (Standard Jobs)
+    // Most jobs will be here. We check this first to avoid API overhead.
+    try {
+      const jobDoc = await getDoc(doc(db, 'jobs', jobId));
+      if (jobDoc.exists()) {
+        return {
+          job: {
+            _id: jobDoc.id,
+            ...jobDoc.data()
+          }
+        };
+      }
+    } catch (e) {
+      // If Firestore fails (e.g., invalid ID format), we continue to Adzuna check
+      console.log("Not a Firestore ID, checking Adzuna...");
+    }
+
+    // 2. Check if it's an Adzuna job
     if (jobId.startsWith('adzuna_')) {
-      const adzunaData = await fetchAdzunaJobs('in', 1, 100);
-      const job = adzunaData.jobs.find(j => j.id === jobId);
-      
+      // Adzuna doesn't have a "get by ID" endpoint in the free tier easily.
+      // We check the local storage or re-fetch. 
+      // BEST PRACTICE: Pass the job data via state or use a wider search.
+      const adzunaId = jobId.replace('adzuna_', '');
+
+      // We fetch a larger batch to increase the chance of finding it
+      const adzunaData = await fetchAdzunaJobs('in', 1, 50);
+      const job = adzunaData.jobs.find(j => String(j.adzunaId) === String(adzunaId));
+
       if (job) {
         return { job: { _id: job.id, ...job } };
       }
-      throw new Error('Job not found');
     }
-    
-    // Fetch from Firestore
-    const jobDoc = await getDoc(doc(db, 'jobs', jobId));
-    
-    if (!jobDoc.exists()) {
-      throw new Error('Job not found');
-    }
-    
-    return {
-      job: {
-        _id: jobDoc.id,
-        ...jobDoc.data()
-      }
-    };
+
+    // 3. If neither found
+    throw new Error('Job not found');
+
   } catch (error) {
     console.error('Get job error:', error);
-    throw new Error('Failed to fetch job details.');
+    throw new Error(error.message || 'Failed to fetch job details.');
   }
 };
+
 
 // Update job (Employer only, user jobs only)
 export const updateJob = async (jobId, updatedData, userId) => {
