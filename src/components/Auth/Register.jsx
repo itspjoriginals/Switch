@@ -57,7 +57,7 @@ const Register = () => {
             <img
               src="/switch-logo.png"
               alt="logo"
-              className="mx-auto h-10 mb-4"
+              className="mx-auto h-20 mb-4"
             />
             <h3 className="text-2xl font-bold text-gray-900">
               Create your account
@@ -177,7 +177,7 @@ const Register = () => {
       {/* RIGHT — ILLUSTRATION (MATCHES LOGIN) */}
       <div className="hidden lg:flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800">
         <img
-          src="/register.png"
+          src="/register.jpg"
           alt="register"
           className="max-w-md"
         />

@@ -51,7 +51,7 @@ const Login = () => {
             <img
               src="/switch-logo.png"
               alt="logo"
-              className="mx-auto h-10 mb-4"
+              className="mx-auto h-20 w-auto mb-4"
             />
             <h3 className="text-2xl font-bold text-gray-900">
               Login to your account
@@ -135,7 +135,7 @@ const Login = () => {
 
       {/* Illustration */}
       <div className="hidden lg:flex items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800">
-        <img src="/login.png" alt="login" className="max-w-md" />
+        <img src="/login.jpg" alt="login" className="max-w-md" />
       </div>
 
       {/* shared styles */}

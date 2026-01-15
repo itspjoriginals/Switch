@@ -14,36 +14,43 @@ const JobDetails = () => {
   const { isAuthorized, user } = useContext(Context);
 
   useEffect(() => {
-    if (!isAuthorized) {
+    // Wait for authorization to be determined before redirecting
+    if (isAuthorized === false) {
       navigateTo("/login");
       return;
     }
 
-    const fetchJob = async () => {
+    const fetchJobData = async () => {
       try {
         setLoading(true);
         const result = await getJobById(id);
+
+        if (!result || !result.job) {
+          throw new Error("Job details are empty");
+        }
+
         setJob(result.job);
 
-        if (user && user.role === "Job Seeker") {
-          const existingApplication = await checkExistingApplication(
-            id,
-            user.uid
-          );
+        // Only check applications if user is a Seeker and we have a valid Firestore ID
+        if (user && user.role === "Job Seeker" && !id.startsWith('adzuna_')) {
+          const existingApplication = await checkExistingApplication(id, user.uid);
           if (existingApplication) {
             setAlreadyApplied(true);
             setApplicationDate(existingApplication.appliedAt);
           }
         }
       } catch (error) {
-        toast.error(error.message);
-        navigateTo("/notfound");
+        console.error("Fetch error:", error);
+        toast.error("Could not find this job. It may have expired.");
+        navigateTo("/job/all-jobs"); 
       } finally {
         setLoading(false);
       }
     };
 
-    fetchJob();
+    if (id) {
+      fetchJobData();
+    }
   }, [id, isAuthorized, user]);
 
   const checkExistingApplication = async (jobId, userId) => {
