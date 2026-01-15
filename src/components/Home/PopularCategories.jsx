@@ -33,7 +33,7 @@ const PopularCategories = () => {
     {
       id: 4,
       title: "MERN STACK Development",
-      subTitle: "1000+ Open Postions",
+      subTitle: "1000+ Open Positions",
       icon: <FaReact />,
     },
     {
@@ -61,23 +61,44 @@ const PopularCategories = () => {
       icon: <IoGameController />,
     },
   ];
+
   return (
-    <div className="categories">
-      <h3>POPULAR CATEGORIES</h3>
-      <div className="banner">
-        {categories.map((element) => {
-          return (
-            <div className="card" key={element.id}>
-              <div className="icon">{element.icon}</div>
-              <div className="text">
-                <p>{element.title}</p>
-                <p>{element.subTitle}</p>
+    <section className="bg-white">
+      <div className="max-w-7xl mx-auto px-4 py-16 lg:py-20">
+        {/* Heading */}
+        <div className="mb-12 text-center">
+          <h3 className="text-3xl md:text-4xl font-bold text-gray-900">
+            Popular Categories
+          </h3>
+          <p className="mt-3 text-gray-600 max-w-2xl mx-auto">
+            Explore opportunities across the most in-demand job categories.
+          </p>
+        </div>
+
+        {/* Categories Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {categories.map((element) => (
+            <div
+              key={element.id}
+              className="group flex items-start gap-4 p-6 rounded-2xl bg-gray-50 hover:bg-white shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
+            >
+              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-blue-100 text-blue-600 text-xl group-hover:scale-105 transition-transform">
+                {element.icon}
+              </div>
+
+              <div>
+                <p className="text-base font-semibold text-gray-900">
+                  {element.title}
+                </p>
+                <p className="text-sm text-gray-500">
+                  {element.subTitle}
+                </p>
               </div>
             </div>
-          );
-        })}
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

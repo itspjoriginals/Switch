@@ -9,18 +9,25 @@ import PopularCompanies from "./PopularCompanies";
 
 const Home = () => {
   const { isAuthorized } = useContext(Context);
+
   if (!isAuthorized) {
     return <Navigate to={"/login"} />;
   }
+
   return (
-    <>
-      <section className="homePage page">
-        <HeroSection />
-        <HowItWorks />
-        <PopularCategories />
-        <PopularCompanies />
-      </section>
-    </>
+    <main className="min-h-screen bg-white">
+      {/* Hero */}
+      <HeroSection />
+
+      {/* How it works */}
+      <HowItWorks />
+
+      {/* Categories */}
+      <PopularCategories />
+
+      {/* Companies */}
+      <PopularCompanies />
+    </main>
   );
 };
 

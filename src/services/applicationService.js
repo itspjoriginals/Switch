@@ -11,71 +11,55 @@ import {
   serverTimestamp,
   getDoc
 } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage } from '../firebase';
+import { db } from '../firebase';
 
-// Upload resume to Firebase Storage
+// Convert file to base64
+const fileToBase64 = (file) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = (error) => reject(error);
+  });
+};
+
+// Upload resume (store as base64 in Firestore)
 export const uploadResume = async (file, userId) => {
   try {
-    // Validate storage is initialized
-    if (!storage) {
-      throw new Error('Firebase Storage is not initialized. Please check your Firebase configuration.');
-    }
+    console.log('Converting file to base64...', file.name, file.type, file.size);
 
-    // Create a unique filename
-    const timestamp = Date.now();
-    const fileExtension = file.name.split('.').pop();
-    const fileName = `${timestamp}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-    const storageRef = ref(storage, `resumes/${userId}/${fileName}`);
+    // Convert file to base64
+    const base64String = await fileToBase64(file);
 
-    console.log('Uploading file:', fileName, 'Type:', file.type, 'Size:', file.size);
-
-    // Upload file with metadata
-    const metadata = {
-      contentType: file.type,
-      customMetadata: {
-        uploadedBy: userId,
-        uploadedAt: new Date().toISOString()
-      }
-    };
-
-    const snapshot = await uploadBytes(storageRef, file, metadata);
-    console.log('Upload successful:', snapshot);
-
-    // Get download URL
-    const downloadURL = await getDownloadURL(snapshot.ref);
-    console.log('Download URL:', downloadURL);
+    console.log('File converted successfully');
 
     return {
-      url: downloadURL,
-      name: fileName,
+      url: base64String, // This is the base64 data URL
+      name: file.name,
       type: file.type,
       size: file.size,
-      uploadedAt: new Date()
+      uploadedAt: new Date(),
+      uploadedBy: userId
     };
   } catch (error) {
-    console.error('Resume upload error:', error);
-
-    // Provide specific error messages
-    if (error.code === 'storage/unauthorized') {
-      throw new Error('You do not have permission to upload files. Please check Firebase Storage rules.');
-    } else if (error.code === 'storage/canceled') {
-      throw new Error('Upload was canceled.');
-    } else if (error.code === 'storage/unknown') {
-      throw new Error('An unknown error occurred during upload. Please check your internet connection.');
-    } else {
-      throw new Error(error.message || 'Failed to upload resume. Please try again.');
-    }
+    console.error('Resume conversion error:', error);
+    throw new Error('Failed to process resume. Please try again.');
   }
 };
 
 // Submit job application
 export const submitApplication = async (applicationData, resumeFile, userId, userName, userEmail) => {
   try {
-    // First, upload the resume
     console.log('Starting application submission...');
+
+    // Check file size (limit to 2MB for base64 storage)
+    if (resumeFile.size > 2 * 1024 * 1024) {
+      throw new Error('File size must be less than 2MB. Please compress your file or use a smaller version.');
+    }
+
+    // Process the resume
     const resumeData = await uploadResume(resumeFile, userId);
-    console.log('Resume uploaded successfully');
+    console.log('Resume processed successfully');
 
     // Get job details to find employer
     const jobRef = doc(db, 'jobs', applicationData.jobId);
@@ -250,6 +234,8 @@ export const updateApplicationStatus = async (applicationId, status, userId) => 
       throw new Error('Unauthorized: Only the employer can update application status');
     }
 
+    const { updateDoc } = await import('firebase/firestore');
+
     await updateDoc(applicationRef, {
       status,
       updatedAt: serverTimestamp()
@@ -265,6 +251,47 @@ export const updateApplicationStatus = async (applicationId, status, userId) => 
   }
 };
 
+// Add note to application (Employer only)
+export const addApplicationNote = async (applicationId, note, userId) => {
+  try {
+    const applicationRef = doc(db, 'applications', applicationId);
+    const applicationDoc = await getDoc(applicationRef);
+
+    if (!applicationDoc.exists()) {
+      throw new Error('Application not found');
+    }
+
+    const applicationData = applicationDoc.data();
+
+    // Check if user is the employer for this application
+    if (applicationData.employerId !== userId) {
+      throw new Error('Unauthorized: Only the employer can send notes');
+    }
+
+    const { updateDoc, arrayUnion } = await import('firebase/firestore');
+
+    // FIXED: Create plain object without serverTimestamp inside arrayUnion
+    const noteData = {
+      text: note,
+      sentBy: userId,
+      sentAt: new Date().toISOString() // Use ISO string instead of Timestamp
+    };
+
+    await updateDoc(applicationRef, {
+      notes: arrayUnion(noteData),
+      updatedAt: serverTimestamp() // serverTimestamp only at root level
+    });
+
+    return {
+      success: true,
+      message: 'Note sent successfully!'
+    };
+  } catch (error) {
+    console.error('Add note error:', error);
+    throw new Error(error.message || 'Failed to send note.');
+  }
+};
+
 export default {
   uploadResume,
   submitApplication,
@@ -273,5 +300,6 @@ export default {
   deleteApplication,
   subscribeToJobSeekerApplications,
   subscribeToEmployerApplications,
-  updateApplicationStatus
+  updateApplicationStatus,
+  addApplicationNote
 };
