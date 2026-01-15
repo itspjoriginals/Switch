@@ -1,9 +1,10 @@
-import { useContext, useState } from "react";
+import React, { useContext, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { Context } from "../../main";
 import { postJob } from "../../services/jobService";
 import JOB_CATEGORIES from "../../constants/jobCategories";
+import RichTextEditor from "../Common/RichTextEditor";
 
 const PostJob = () => {
   const [title, setTitle] = useState("");
@@ -23,29 +24,29 @@ const PostJob = () => {
 
   const handleJobPost = async (e) => {
     e.preventDefault();
-    
+
     if (!title || !description || !category || !country || !city || !location) {
       toast.error("Please fill in all required fields");
       return;
     }
-    
+
     if (salaryType === "default") {
       toast.error("Please select salary type");
       return;
     }
-    
+
     if (salaryType === "Fixed Salary" && !fixedSalary) {
       toast.error("Please enter fixed salary");
       return;
     }
-    
+
     if (salaryType === "Ranged Salary" && (!salaryFrom || !salaryTo)) {
       toast.error("Please enter salary range");
       return;
     }
-    
+
     setLoading(true);
-    
+
     try {
       const jobData = {
         title,
@@ -54,24 +55,24 @@ const PostJob = () => {
         country,
         city,
         location,
-        ...(salaryType === "Fixed Salary" 
+        ...(salaryType === "Fixed Salary"
           ? { fixedSalary: Number(fixedSalary) }
-          : { 
-              salaryFrom: Number(salaryFrom), 
-              salaryTo: Number(salaryTo) 
-            }
+          : {
+            salaryFrom: Number(salaryFrom),
+            salaryTo: Number(salaryTo)
+          }
         )
       };
-      
+
       const result = await postJob(
-        jobData, 
-        user.uid, 
-        user.email, 
+        jobData,
+        user.uid,
+        user.email,
         user.name
       );
-      
+
       toast.success(result.message);
-      
+
       // Clear form
       setTitle("");
       setDescription("");
@@ -83,7 +84,7 @@ const PostJob = () => {
       setSalaryTo("");
       setFixedSalary("");
       setSalaryType("default");
-      
+
       // Navigate to my jobs
       navigateTo("/job/me");
     } catch (error) {
@@ -187,14 +188,12 @@ const PostJob = () => {
                 )}
               </div>
             </div>
-            <textarea
-              rows="10"
+            <RichTextEditor
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Job Description"
-              required
+              onChange={setDescription}
+              placeholder="Job Description - Use formatting tools above to create a professional job description"
             />
-            <button 
+            <button
               type="submit"
               disabled={loading}
               style={{

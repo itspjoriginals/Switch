@@ -2,6 +2,22 @@ import React from "react";
 
 const ResumeModal = ({ imageUrl, fileType, onClose }) => {
   const isPDF = fileType === 'application/pdf';
+  const isBase64 = imageUrl && imageUrl.startsWith('data:');
+
+  const handleDownload = () => {
+    if (isBase64) {
+      // For base64, create a blob and download
+      const link = document.createElement('a');
+      link.href = imageUrl;
+      link.download = `resume_${Date.now()}.${isPDF ? 'pdf' : 'jpg'}`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else {
+      // For URLs, open in new window
+      window.open(imageUrl, '_blank');
+    }
+  };
 
   return (
     <div className="resume-modal">
@@ -11,32 +27,43 @@ const ResumeModal = ({ imageUrl, fileType, onClose }) => {
         </span>
         {isPDF ? (
           <div style={{ width: '100%', height: '90vh' }}>
-            <iframe
-              src={imageUrl}
-              style={{
-                width: '100%',
-                height: '100%',
-                border: 'none'
-              }}
-              title="Resume PDF"
-            />
+            {isBase64 ? (
+              <iframe
+                src={imageUrl}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  border: 'none'
+                }}
+                title="Resume PDF"
+              />
+            ) : (
+              <iframe
+                src={`${imageUrl}#toolbar=0`}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  border: 'none'
+                }}
+                title="Resume PDF"
+              />
+            )}
             <div style={{ textAlign: 'center', marginTop: '10px' }}>
-              <a
-                href={imageUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                onClick={handleDownload}
                 style={{
                   display: 'inline-block',
                   padding: '10px 20px',
                   backgroundColor: '#2557a7',
                   color: 'white',
-                  textDecoration: 'none',
+                  border: 'none',
                   borderRadius: '5px',
+                  cursor: 'pointer',
                   marginTop: '10px'
                 }}
               >
-                Open in New Tab
-              </a>
+                {isBase64 ? 'Download Resume' : 'Open in New Tab'}
+              </button>
             </div>
           </div>
         ) : (

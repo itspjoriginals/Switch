@@ -16,26 +16,9 @@ import MyApplications from "./components/Application/MyApplications";
 import PostJob from "./components/Job/PostJob";
 import NotFound from "./components/NotFound/NotFound";
 import MyJobs from "./components/Job/MyJobs";
+import JobSeekerProfile from './components/Profile/JobSeekerProfile';
 
 const App = () => {
-  // const { isAuthorized, setIsAuthorized, setUser } = useContext(Context);
-  // useEffect(() => {
-  //   const fetchUser = async () => {
-  //     try {
-  //       const response = await axios.get(
-  //         "http://localhost:4000/api/v1/user/getuser",
-  //         {
-  //           withCredentials: true,
-  //         }
-  //       );
-  //       setUser(response.data.user);
-  //       setIsAuthorized(true);
-  //     } catch (error) {
-  //       setIsAuthorized(false);
-  //     }
-  //   };
-  //   fetchUser();
-  // }, [isAuthorized]);
 
   return (
     <>
@@ -51,6 +34,7 @@ const App = () => {
           <Route path="/applications/me" element={<MyApplications />} />
           <Route path="/job/post" element={<PostJob />} />
           <Route path="/job/me" element={<MyJobs />} />
+          <Route path="/profile" element={<JobSeekerProfile />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         <Footer />

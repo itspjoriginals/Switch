@@ -42,9 +42,9 @@ const Application = () => {
       return;
     }
 
-    // Check file size (limit to 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      setFileError("File size should be less than 5MB");
+    // Check file size (limit to 2MB for base64 storage)
+    if (file.size > 2 * 1024 * 1024) {
+      setFileError("File size must be less than 2MB. Please compress your file.");
       setResume(null);
       return;
     }
@@ -159,7 +159,10 @@ const Application = () => {
             >
               Upload Resume
               <p style={{ color: "red", fontSize: "12px", margin: "5px 0 0 0" }}>
-                (Supported formats: PDF, PNG, JPEG, WEBP. Max size: 5MB)
+                (Supported formats: PDF, PNG, JPEG, WEBP. Max size: 2MB)
+              </p>
+              <p style={{ color: "#666", fontSize: "11px", margin: "3px 0 0 0", fontStyle: "italic" }}>
+                💡 Tip: Compress large files at <a href="https://www.ilovepdf.com/compress_pdf" target="_blank" rel="noopener noreferrer">iLovePDF</a> or <a href="https://tinypng.com/" target="_blank" rel="noopener noreferrer">TinyPNG</a>
               </p>
             </label>
             <input

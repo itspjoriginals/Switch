@@ -52,6 +52,11 @@ const Navbar = () => {
                 : "MY APPLICATIONS"}
             </Link>
           </li>
+          <li>
+            <Link to={"/profile"} onClick={() => setShow(false)}>
+              MY PROFILE
+            </Link>
+          </li>
           {user && user.role === "Employer" ? (
             <>
               <li>

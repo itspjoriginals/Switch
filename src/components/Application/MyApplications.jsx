@@ -166,7 +166,19 @@ const JobSeekerCard = ({ element, deleteApplication, openModal, loading }) => {
             </span>
           </p>
           <p>
-            <span>Applied On:</span> {element.appliedAt?.toLocaleDateString?.() || 'N/A'}
+            <span>Applied On:</span> {
+              element.appliedAt instanceof Date
+                ? element.appliedAt.toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
+                })
+                : element.appliedAt?.toDate?.().toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
+                }) || 'N/A'
+            }
           </p>
         </div>
         <div className="resume">
@@ -215,7 +227,49 @@ const JobSeekerCard = ({ element, deleteApplication, openModal, loading }) => {
 };
 
 const EmployerCard = ({ element, openModal }) => {
+  const [status, setStatus] = React.useState(element.status);
+  const [note, setNote] = React.useState('');
+  const [showNoteForm, setShowNoteForm] = React.useState(false);
+  const [updating, setUpdating] = React.useState(false);
   const isPDF = element.resume?.type === 'application/pdf';
+
+  const handleStatusChange = async (newStatus) => {
+    setUpdating(true);
+    try {
+      const { updateApplicationStatus } = await import('../../services/applicationService');
+      const { auth } = await import('../../firebase');
+
+      await updateApplicationStatus(element._id, newStatus, auth.currentUser.uid);
+      setStatus(newStatus);
+      toast.success(`Status updated to ${newStatus}`);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleSendNote = async () => {
+    if (!note.trim()) {
+      toast.error('Please enter a note');
+      return;
+    }
+
+    setUpdating(true);
+    try {
+      const { addApplicationNote } = await import('../../services/applicationService');
+      const { auth } = await import('../../firebase');
+
+      await addApplicationNote(element._id, note, auth.currentUser.uid);
+      toast.success('Note sent to candidate');
+      setNote('');
+      setShowNoteForm(false);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setUpdating(false);
+    }
+  };
 
   return (
     <>
@@ -239,20 +293,121 @@ const EmployerCard = ({ element, openModal }) => {
           <p>
             <span>Cover Letter:</span> {element.coverLetter}
           </p>
-          <p>
-            <span>Status:</span>
-            <span style={{
-              color: element.status === 'pending' ? '#ff9800' :
-                element.status === 'accepted' ? '#4caf50' : '#f44336',
-              fontWeight: 'bold',
-              textTransform: 'capitalize',
-              marginLeft: '5px'
-            }}>
-              {element.status}
-            </span>
-          </p>
-          <p>
-            <span>Applied On:</span> {element.appliedAt?.toLocaleDateString?.() || 'N/A'}
+
+          {/* Status Dropdown for Recruiter */}
+          <div style={{ marginTop: '15px' }}>
+            <span style={{ fontWeight: 'bold', marginRight: '10px' }}>Status:</span>
+            <select
+              value={status}
+              onChange={(e) => handleStatusChange(e.target.value)}
+              disabled={updating}
+              style={{
+                padding: '8px 12px',
+                borderRadius: '4px',
+                border: '1px solid #ddd',
+                fontSize: '14px',
+                backgroundColor:
+                  status === 'pending' ? '#fff3e0' :
+                    status === 'viewed' ? '#e3f2fd' :
+                      status === 'shortlisted' ? '#e8f5e9' :
+                        status === 'rejected' ? '#ffebee' :
+                          status === 'hired' ? '#c8e6c9' : '#fff',
+                cursor: updating ? 'not-allowed' : 'pointer'
+              }}
+            >
+              <option value="pending">Pending</option>
+              <option value="viewed">Viewed</option>
+              <option value="shortlisted">Shortlisted</option>
+              <option value="rejected">Rejected</option>
+              <option value="hired">Hired</option>
+            </select>
+          </div>
+
+          {/* Send Note Button */}
+          <div style={{ marginTop: '15px' }}>
+            {!showNoteForm ? (
+              <button
+                onClick={() => setShowNoteForm(true)}
+                style={{
+                  padding: '8px 16px',
+                  backgroundColor: '#2196f3',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  fontSize: '14px'
+                }}
+              >
+                Send Note to Candidate
+              </button>
+            ) : (
+              <div style={{ marginTop: '10px' }}>
+                <textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Enter note/message for candidate (e.g., assignment link, interview details)..."
+                  rows={3}
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    borderRadius: '4px',
+                    border: '1px solid #ddd',
+                    fontSize: '14px',
+                    marginBottom: '8px'
+                  }}
+                />
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    onClick={handleSendNote}
+                    disabled={updating}
+                    style={{
+                      padding: '8px 16px',
+                      backgroundColor: '#4caf50',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '4px',
+                      cursor: updating ? 'not-allowed' : 'pointer',
+                      fontSize: '14px'
+                    }}
+                  >
+                    {updating ? 'Sending...' : 'Send'}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowNoteForm(false);
+                      setNote('');
+                    }}
+                    style={{
+                      padding: '8px 16px',
+                      backgroundColor: '#9e9e9e',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '4px',
+                      cursor: 'pointer',
+                      fontSize: '14px'
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <p style={{ marginTop: '10px' }}>
+            <span>Applied On:</span> {
+              element.appliedAt instanceof Date
+                ? element.appliedAt.toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
+                })
+                : element.appliedAt?.toDate?.().toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
+                }) || 'N/A'
+            }
           </p>
         </div>
         <div className="resume">
